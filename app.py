@@ -1,8 +1,13 @@
 from flask import Flask, render_template, request, send_file
 import pandas as pd
 from datetime import date
+import os
 
 app = Flask(__name__)
+
+# ---------- ENSURE DIRECTORIES ----------
+os.makedirs("hr", exist_ok=True)
+os.makedirs("crm", exist_ok=True)
 
 # ---------- FILE PATHS ----------
 INVENTORY_FILE = "inventory.xlsx"
@@ -17,13 +22,34 @@ PERF_FILE = "hr/performance.xlsx"
 CRM_FEEDBACK_FILE = "crm/feedback.xlsx"
 
 
+# ---------- SAFE FILE INIT ----------
+def init_excel(file, columns):
+    if not os.path.exists(file):
+        pd.DataFrame(columns=columns).to_excel(file, index=False)
+
+
+init_excel(INVENTORY_FILE, ["Product ID", "Product Name", "Current Stock", "Reorder Level"])
+init_excel(SALES_FILE, ["Product ID", "Quantity Sold", "Date"])
+init_excel(EMP_FILE, ["Emp ID", "Name", "Salary"])
+init_excel(ATT_FILE, ["Emp ID", "Date", "Status"])
+init_excel(PERF_FILE, ["Emp ID", "Score"])
+init_excel(CRM_FEEDBACK_FILE, ["Name", "Rating", "Review", "Date"])
+
+
 # ================= ERP MODULE =================
 
 @app.route("/")
 def index():
     inventory = pd.read_excel(INVENTORY_FILE)
-    return render_template("index.html",
-                           inventory=inventory.to_dict(orient="records"))
+    return render_template(
+        "index.html",
+        inventory=inventory.to_dict(orient="records")
+    )
+
+
+@app.route("/health")
+def health():
+    return "App is running on Render 🚀"
 
 
 @app.route("/sale", methods=["POST"])
@@ -132,7 +158,7 @@ def performance():
     return perf.to_html(index=False)
 
 
-# ================= CRM FEEDBACK MODULE =================
+# ================= CRM MODULE =================
 
 @app.route("/crm_feedback")
 def crm_feedback():
@@ -141,9 +167,11 @@ def crm_feedback():
     avg_rating = round(df["Rating"].mean(), 2) if not df.empty else 0
     reviews = df.to_dict(orient="records")
 
-    return render_template("crm_feedback.html",
-                           reviews=reviews,
-                           avg_rating=avg_rating)
+    return render_template(
+        "crm_feedback.html",
+        reviews=reviews,
+        avg_rating=avg_rating
+    )
 
 
 @app.route("/submit_feedback", methods=["POST"])
@@ -162,4 +190,5 @@ def submit_feedback():
 # ================= RUN =================
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    app.run(host="0.0.0.0", port=5000)
+
