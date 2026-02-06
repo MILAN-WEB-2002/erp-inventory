@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ERP System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>ERP Dashboard</h1>
+
+<table>
+<tr>
+    <th>ID</th><th>Name</th><th>Stock</th><th>Reorder Level</th>
+</tr>
+{% for item in inventory %}
+<tr>
+    <td>{{ item["Product ID"] }}</td>
+    <td>{{ item["Product Name"] }}</td>
+    <td>{{ item["Current Stock"] }}</td>
+    <td>{{ item["Reorder Level"] }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>Record Sale</h2>
+<form method="post" action="/sale">
+    Product ID: <input name="pid" required>
+    Quantity: <input type="number" name="qty" required>
+    <button type="submit">Submit</button>
+</form>
+
+<hr>
+
+<div class="btn-group">
+    <button onclick="location.href='/daily_report'">Daily Sales</button>
+    <button onclick="location.href='/low_stock'">Low Stock</button>
+    <button onclick="location.href='/most_demanded'">Most Demanded</button>
+    <button onclick="location.href='/movement'">Fast / Slow</button>
+    <button onclick="location.href='/dss_export'">Export DSS</button>
+    <button onclick="location.href='/hr'">HR Module</button>
+    <button onclick="location.href='/crm_feedback'">CRM Feedback</button>
+</div>
+
+</body>
+</html>
+

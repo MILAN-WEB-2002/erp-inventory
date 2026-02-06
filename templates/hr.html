@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>HR Management System</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>HR Management Dashboard</h1>
+
+<h2>Employee List</h2>
+<table>
+<tr>
+<th>ID</th><th>Name</th><th>Department</th><th>Role</th><th>Salary</th>
+</tr>
+{% for e in employees %}
+<tr>
+<td>{{e["Emp ID"]}}</td>
+<td>{{e["Name"]}}</td>
+<td>{{e["Department"]}}</td>
+<td>{{e["Role"]}}</td>
+<td>{{e["Salary"]}}</td>
+</tr>
+{% endfor %}
+</table>
+
+<h2>Mark Attendance</h2>
+<form method="post" action="/attendance">
+    Emp ID: <input name="emp_id" required>
+    Status:
+    <select name="status">
+        <option>Present</option>
+        <option>Absent</option>
+    </select>
+    <button type="submit">Submit</button>
+</form>
+
+<hr>
+
+<button onclick="location.href='/payroll'">Generate Payroll</button>
+<button onclick="location.href='/performance'">Performance Report</button>
+<button onclick="location.href='/'">Back to ERP</button>
+
+</body>
+</html>
+

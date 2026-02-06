@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Customer Feedback</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<h1>Customer Feedback</h1>
+
+<h2>Average Rating: ⭐ {{ avg_rating }} / 5</h2>
+
+<!-- FEEDBACK FORM -->
+<form method="post" action="/submit_feedback">
+    <input type="text" name="name" placeholder="Your Name" required><br><br>
+
+    Rating:
+    <select name="rating" required>
+        <option value="5">★★★★★ (5)</option>
+        <option value="4">★★★★ (4)</option>
+        <option value="3">★★★ (3)</option>
+        <option value="2">★★ (2)</option>
+        <option value="1">★ (1)</option>
+    </select><br><br>
+
+    <textarea name="review" rows="4" cols="40"
+        placeholder="Write your review..." required></textarea><br><br>
+
+    <button type="submit">Submit Feedback</button>
+</form>
+
+<hr>
+
+<h2>Customer Reviews</h2>
+
+{% for r in reviews %}
+<div class="review-box">
+    <strong>{{ r["Name"] }}</strong>
+    — ⭐ {{ r["Rating"] }}/5
+    <p>{{ r["Review"] }}</p>
+</div>
+{% endfor %}
+
+<br>
+<button onclick="location.href='/'">Back to ERP</button>
+
+</body>
+</html>
+
