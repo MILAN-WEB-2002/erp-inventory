@@ -6,6 +6,11 @@
 </head>
 <body>
 
+<div class="user-panel">
+    Welcome, <strong>{{ current_user }}</strong> | 
+    <button class="btn-danger" onclick="location.href='/logout'">Logout</button>
+</div>
+
 <h1>ERP Dashboard</h1>
 
 <table>
@@ -39,8 +44,9 @@
     <button onclick="location.href='/dss_export'">Export DSS</button>
     <button onclick="location.href='/hr'">HR Module</button>
     <button onclick="location.href='/crm_feedback'">CRM Feedback</button>
+    
+    <button class="btn-success" onclick="location.href='/download_logs'">Download Logs</button>
 </div>
 
 </body>
 </html>
-

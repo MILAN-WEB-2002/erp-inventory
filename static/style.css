@@ -56,3 +56,31 @@ button:hover {
     border-left: 5px solid #0077cc;
 }
 
+/* =========================================
+   NEW CLASSES FOR LOGIN & EXPORT BUTTONS
+   ========================================= */
+
+.user-panel {
+    text-align: right;
+    padding: 15px;
+    margin-bottom: 20px;
+    background: white;
+    border: 1px solid #444;
+    border-radius: 4px;
+}
+
+/* Red button for Logout */
+.btn-danger {
+    background-color: #dc3545;
+}
+.btn-danger:hover {
+    background-color: #c82333;
+}
+
+/* Green button for Downloads/Exports */
+.btn-success {
+    background-color: #28a745;
+}
+.btn-success:hover {
+    background-color: #218838;
+}
