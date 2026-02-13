@@ -1,9 +1,17 @@
-from flask import Flask, render_template, request, send_file
+from flask import Flask, render_template, request, send_file, session, redirect, url_for
+from functools import wraps
 import pandas as pd
-from datetime import date
+from datetime import date, datetime
 import os
 
 app = Flask(__name__)
+app.secret_key = "your_secret_key_here"  # Required to use Flask sessions
+
+# ---------- HARDCODED USERS ----------
+USERS = {
+    "Milan": "12345",
+    "paul": "09876"
+}
 
 # ---------- ENSURE DIRECTORIES ----------
 os.makedirs("hr", exist_ok=True)
@@ -13,6 +21,7 @@ os.makedirs("crm", exist_ok=True)
 INVENTORY_FILE = "inventory.xlsx"
 SALES_FILE = "sales.xlsx"
 DSS_FILE = "dss_report.xlsx"
+LOGIN_LOG_FILE = "login_log.xlsx"  # New file for login logs
 
 EMP_FILE = "hr/employees.xlsx"
 ATT_FILE = "hr/attendance.xlsx"
@@ -30,20 +39,65 @@ def init_excel(file, columns):
 
 init_excel(INVENTORY_FILE, ["Product ID", "Product Name", "Current Stock", "Reorder Level"])
 init_excel(SALES_FILE, ["Product ID", "Quantity Sold", "Date"])
+init_excel(LOGIN_LOG_FILE, ["Username", "Login Time"]) # Init login log
 init_excel(EMP_FILE, ["Emp ID", "Name", "Salary"])
 init_excel(ATT_FILE, ["Emp ID", "Date", "Status"])
 init_excel(PERF_FILE, ["Emp ID", "Score"])
 init_excel(CRM_FEEDBACK_FILE, ["Name", "Rating", "Review", "Date"])
 
 
+# ---------- LOGIN REQUIRED DECORATOR ----------
+def login_required(f):
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if "user" not in session:
+            return redirect(url_for("login"))
+        return f(*args, **kwargs)
+    return decorated_function
+
+
+# ================= AUTHENTICATION =================
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error = None
+    if request.method == "POST":
+        username = request.form["username"]
+        password = request.form["password"]
+
+        # Check credentials
+        if username in USERS and USERS[username] == password:
+            session["user"] = username
+            
+            # Record the login in Excel
+            log_df = pd.read_excel(LOGIN_LOG_FILE)
+            login_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            log_df.loc[len(log_df)] = [username, login_time]
+            log_df.to_excel(LOGIN_LOG_FILE, index=False)
+
+            return redirect(url_for("index"))
+        else:
+            error = "Invalid username or password."
+
+    return render_template("login.html", error=error)
+
+
+@app.route("/logout")
+def logout():
+    session.pop("user", None)
+    return redirect(url_for("login"))
+
+
 # ================= ERP MODULE =================
 
 @app.route("/")
+@login_required  # Protects the index route
 def index():
     inventory = pd.read_excel(INVENTORY_FILE)
     return render_template(
         "index.html",
-        inventory=inventory.to_dict(orient="records")
+        inventory=inventory.to_dict(orient="records"),
+        current_user=session["user"]
     )
 
 
@@ -53,6 +107,7 @@ def health():
 
 
 @app.route("/sale", methods=["POST"])
+@login_required
 def record_sale():
     pid = request.form["pid"]
     qty = int(request.form["qty"])
@@ -69,6 +124,7 @@ def record_sale():
 
 
 @app.route("/daily_report")
+@login_required
 def daily_report():
     sales = pd.read_excel(SALES_FILE)
     today_sales = sales[sales["Date"] == date.today()]
@@ -77,6 +133,7 @@ def daily_report():
 
 
 @app.route("/low_stock")
+@login_required
 def low_stock():
     inventory = pd.read_excel(INVENTORY_FILE)
     low = inventory[inventory["Current Stock"] <= inventory["Reorder Level"]]
@@ -84,6 +141,7 @@ def low_stock():
 
 
 @app.route("/most_demanded")
+@login_required
 def most_demanded():
     sales = pd.read_excel(SALES_FILE)
     total = sales.groupby("Product ID")["Quantity Sold"].sum()
@@ -91,6 +149,7 @@ def most_demanded():
 
 
 @app.route("/movement")
+@login_required
 def movement():
     sales = pd.read_excel(SALES_FILE)
     avg = sales.groupby("Product ID")["Quantity Sold"].mean()
@@ -105,6 +164,7 @@ def movement():
 
 
 @app.route("/dss_export")
+@login_required
 def dss_export():
     inventory = pd.read_excel(INVENTORY_FILE)
     sales = pd.read_excel(SALES_FILE)
@@ -123,12 +183,14 @@ def dss_export():
 # ================= HR MODULE =================
 
 @app.route("/hr")
+@login_required
 def hr_dashboard():
     emp = pd.read_excel(EMP_FILE)
     return render_template("hr.html", employees=emp.to_dict(orient="records"))
 
 
 @app.route("/attendance", methods=["POST"])
+@login_required
 def attendance():
     emp_id = request.form["emp_id"]
     status = request.form["status"]
@@ -141,6 +203,7 @@ def attendance():
 
 
 @app.route("/payroll")
+@login_required
 def payroll():
     emp = pd.read_excel(EMP_FILE)
     att = pd.read_excel(ATT_FILE)
@@ -153,6 +216,7 @@ def payroll():
 
 
 @app.route("/performance")
+@login_required
 def performance():
     perf = pd.read_excel(PERF_FILE)
     return perf.to_html(index=False)
@@ -161,6 +225,7 @@ def performance():
 # ================= CRM MODULE =================
 
 @app.route("/crm_feedback")
+@login_required
 def crm_feedback():
     df = pd.read_excel(CRM_FEEDBACK_FILE)
 
@@ -191,4 +256,3 @@ def submit_feedback():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000)
-
